@@ -1,0 +1,5 @@
+# Backward-compatible alias for older instructions ("pip install -r requirements.txt", then pytest):
+# the full set (Lite runtime + optional GPU CUDA DLLs) plus the dev test tools.
+# Prefer requirements-lite.txt (CPU only), requirements-full.txt (+GPU) or requirements-dev.txt (+pytest).
+-r requirements-full.txt
+-r requirements-dev.txt

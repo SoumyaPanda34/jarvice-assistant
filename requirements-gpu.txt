@@ -1,0 +1,5 @@
+# Optional GPU CUDA runtime DLLs for faster-whisper on NVIDIA GPUs (Stage 2 GTX 1650).
+# Base requirements.txt remains CPU-only; Jarvice falls back cleanly to CPU base.en if omitted.
+# Compatible with installed ctranslate2==4.9.1 (bundled cudnn64_9.dll v9.10.2.21).
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.10.2.21

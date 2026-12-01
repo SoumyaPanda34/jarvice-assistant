@@ -1,0 +1,33 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tmp
+*.part
+
+# Personal runtime state (never commit or ship)
+data/
+logs/
+user_data/
+config.yaml.bak
+main.py.bak
+
+# Downloaded / bundled models (fetch with scripts\fetch_models.py)
+models/
+
+# Future PyInstaller output
+build/
+dist/
+
+# Jarvice Lite build environment (packaging\lite-freeze.txt is kept as the build record)
+.venv-lite/
+.build_lite.lock
+
+# Local tool settings and secrets (never commit)
+.claude/
+.env
+*.env
+spotify_token*
+user_config.yaml
+jarvice_installed.marker

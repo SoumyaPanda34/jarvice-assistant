@@ -1,0 +1,162 @@
+# Test-only Jarvice config used by tests/conftest.py (NOT the shipped config.yaml).
+# Mirrors the pre-Phase-4.5 settings the existing tests were written against, so the suite never
+# depends on the developer's personal data\user_config.yaml or on the neutral shipped defaults.
+assistant:
+  name: "Jarvice"
+  user_title: "boss!"
+
+wake_word:
+  model: "hey_jarvis"          # openwakeword pretrained model (wake phrase: "Hey Jarvis")
+  threshold: 0.15              # 2 of last 3 frames >= 0.15 trigger candidate wake
+  single_frame_threshold: 0.35 # OR any single 80ms frame >= 0.35 triggers candidate wake
+  consecutive_frames: 2        # required hits inside frame_window
+  frame_window: 3              # sliding window size (2 of last 3 frames)
+  auto_gain: true
+  gain_mode: "peak"            # "peak" (rolling peak-aware) | "rms"
+  wake_target_peak: 0.45       # target speech peak (never clips 0.25-0.38 mic audio)
+  wake_peak_ceiling: 0.90      # hard ceiling after soft limiter
+  wake_peak_window_frames: 10  # ~0.8s rolling peak window
+  wake_min_gain: 1.0           # minimum gain (no fixed 5x floor)
+  max_gain: 6.0
+  target_rms: 0.08
+  cooldown_s: 1.5              # pause/cooldown seconds after wake ack so Jarvice never self-wakes
+  hotkey: "ctrl+alt+j"
+  wake_ack: "speech"           # "speech" | "chime" | "both" | "none"
+  wake_verify: true            # two-stage local Whisper check for scores < 0.50
+  wake_verify_bypass_threshold: 0.50
+  wake_verify_window_s: 1.5
+  custom_verifier_enabled: false
+  custom_verifier_path: "data/wake_verifier.pkl"
+  custom_verifier_threshold: 0.10
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  input_device: null           # null = default system microphone
+  output_device: null          # null = default system speakers
+  vad_rms_threshold: 0.015     # floor RMS threshold for speech detection
+  vad_noise_multiplier: 2.5    # adaptive threshold = max(floor, noise_floor * multiplier)
+  # Tradeoff: 0.80s prevents cutting off natural mid-sentence pauses (e.g. "set an alarm for... 6 AM")
+  # during first commands & the conversation window, adding +0.25s latency vs 0.55s; pending answers stay 0.55s.
+  silence_duration_s: 0.80
+  followup_silence_duration_s: 0.55
+  pre_roll_s: 0.25             # audio kept prior to speech onset
+  min_speech_s: 0.25           # minimum speech length to accept
+  max_record_s: 15.0           # hard cap per utterance
+  first_command_timeout_s: 7.0 # seconds to wait for first command after wake word
+  followup_listen_timeout_s: 10.0  # seconds to wait for next command / answer
+  post_tts_delay_s: 0.30       # echo guard pause after TTS ends before opening mic
+  conversation_window_enabled: true
+  conversation_max_turns: 10
+  window_max_reasks: 2
+  duck_music_while_listening: true  # lower Spotify Windows volume to ~20% on speech until turn ends
+
+stt:
+  model: "base.en"             # base.en (~1.2s) vs small.en (~5.0s) benchmarked on CPU
+  device: "cpu"
+  compute_type: "int8"
+  language: "en"
+  beam_size: 1
+  vad_filter: true
+  unload_when_idle_minutes: 0  # 0 = keep loaded; >0 unloads model after N idle minutes
+  initial_prompt: "Voice commands for Jarvice: open, close, web search, search the web, weather, battery, screenshot, shut down, restart, Spotify, WhatsApp, Jarvice."
+  hotwords: "open, close, web search, search the web, weather, battery, screenshot, shut down, restart, Spotify, WhatsApp, Jarvice"
+
+song_stt_enabled: true
+song_stt_model: "large-v3-turbo"
+song_stt_device: "cuda"
+song_stt_compute_type: "int8_float16"
+song_stt_idle_unload_s: 600
+song_stt_preload_at_startup: true
+song_stt_timeout_s: 3.0
+
+tts:
+  voice: "en-GB-SoniaNeural"
+  rate: "+5%"
+  pitch: "+0Hz"
+  volume: "+0%"
+  metallic_reverb: true
+  reverb_mix: 0.22
+  sample_rate: 24000
+  offline_fallback: true
+  pyttsx3_rate: 185
+  connect_timeout_s: 3.0
+  retry_timeout_s: 3.5
+
+llm:
+  provider: "auto"             # "auto" | "ollama" | "gemini" | "none"
+  ollama_url: "http://localhost:11434"
+  ollama_model: "qwen2.5:3b"
+  gemini_model: "gemini-3.5-flash-lite"
+
+overlay:
+  enabled: false
+  idle_visible: true
+  position: "top-center"
+  opacity: 0.92
+  fps: 60
+  hide_in_fullscreen: true
+  show_text: true
+  refraction: true
+  idle_dot: true
+  idle_dot_breathe: false
+
+tray:
+  enabled: true
+  show_balloon_on_start: false
+
+hibernate:
+  enabled: true               # game mode: step aside during games/fullscreen apps
+  auto_fullscreen: true
+  hotkey_in_game: true
+  poll_interval_s: 2.0
+  games:
+    - "cs2.exe"
+    - "valorant.exe"
+    - "dota2.exe"
+    - "eldenring.exe"
+    - "cyberpunk2077.exe"
+    - "minecraft.exe"
+
+power:
+  dry_run: true                # SAFETY: defaults to ON ("Dry run: I would shut down"). Set false for real power actions.
+  confirm_timeout_s: 10.0
+
+apps:
+  protected_processes:
+    - "explorer.exe"
+    - "winlogon.exe"
+    - "csrss.exe"
+    - "lsass.exe"
+    - "services.exe"
+    - "smss.exe"
+    - "wininit.exe"
+    - "dwm.exe"
+    - "msmpeng.exe"
+    - "nissrv.exe"
+    - "securityhealthservice.exe"
+    - "python.exe"
+    - "pythonw.exe"
+    - "jarvice.exe"
+    - "jarvicetray.exe"
+
+music_provider_order:
+  - "spotify_api"
+  - "spotify_uri"
+  - "youtube"
+
+music_spotify_client_id: ""    # Public PKCE Client ID fallback if SPOTIFY_CLIENT_ID env var is unset
+music_redirect_uri: "http://127.0.0.1:8888/callback"
+music_device_wait_s: 10.0
+music_min_title_score: 70.0    # Hard minimum full-title similarity (0-100); below this asks "Which artist?"
+music_play_before_speak: true  # Start Spotify playback before speaking "Playing X by Y"
+music:
+  wait_ack: true
+screenshot_dir: null           # null = Windows Pictures\Jarvice Screenshots via SHGetKnownFolderPath
+
+music_aliases:
+  "beliver": "Believer Imagine Dragons"
+  "shape of u": "Shape of You Ed Sheeran"
+  "kangna tera ni": "Kangna Tera Ni"
+  "kangda tera nahi": "Kangna Tera Ni"
+  "kangna tera nahi": "Kangna Tera Ni"

@@ -1,0 +1,3 @@
+# Jarvice full install: Lite runtime + optional NVIDIA GPU CUDA DLLs.
+-r requirements-lite.txt
+-r requirements-gpu.txt

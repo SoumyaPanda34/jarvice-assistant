@@ -1,0 +1,8 @@
+# Jarvice Lite build toolchain (used only in .venv-lite, never in the dev .venv).
+#   py -3.12 -m venv .venv-lite
+#   .\.venv-lite\Scripts\python.exe -m pip install -r requirements-build.txt
+#   .\.venv-lite\Scripts\python.exe scripts\build_lite.py
+# The exact resolved set of every build is recorded in packaging\lite-freeze.txt.
+-r requirements-lite.txt
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10

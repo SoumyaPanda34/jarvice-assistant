@@ -1,0 +1,3 @@
+# Jarvice development: Lite runtime + test tools (add requirements-gpu.txt for GPU work).
+-r requirements-lite.txt
+pytest>=8.0.0
