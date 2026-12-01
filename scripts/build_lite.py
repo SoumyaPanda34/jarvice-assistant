@@ -60,7 +60,7 @@ REQUIRED_MODELS = (
 MODEL_DIRS = ("faster-whisper-base.en", "openwakeword", "silero_vad")  # never large-v3-turbo / small
 
 FORBIDDEN_NAMES = {
-    "user_config.yaml", "spotify_token", "music.db", "reminders.db", "ducking_state.json",
+    "user_config.yaml", "spotify_token", "music.db", "reminders.db", "learning.db", "ducking_state.json",
     "app_index.json", "app_choices.json", "config.yaml.bak", "status.md", "main.py.bak",
     "wake_verifier.pkl",
 }

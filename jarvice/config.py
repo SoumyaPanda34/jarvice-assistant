@@ -161,6 +161,19 @@ class HibernateConfig:
 
 
 @dataclass(slots=True)
+class LearningConfig:
+    enabled: bool = True
+    facts: bool = True
+    routines: bool = True
+    corrections: bool = True
+    habits: bool = True
+    share_facts_with_llm: bool = False  # only with explicit opt-in: facts are added to the Gemini/Ollama prompt
+    stt_hints: bool = False  # opt-in: corrected words are added to Whisper hotwords
+    habit_min_days: int = 3
+    shortcut_min_uses: int = 5
+
+
+@dataclass(slots=True)
 class TrayConfig:
     enabled: bool = True
     show_balloon_on_start: bool = False
@@ -241,6 +254,7 @@ class JarviceConfig:
     overlay: OverlayConfig = field(default_factory=OverlayConfig)
     hibernate: HibernateConfig = field(default_factory=HibernateConfig)
     tray: TrayConfig = field(default_factory=TrayConfig)
+    learning: LearningConfig = field(default_factory=LearningConfig)
     power: PowerConfig = field(default_factory=PowerConfig)
     apps: AppsConfig = field(default_factory=AppsConfig)
     music: MusicConfig = field(default_factory=MusicConfig)
@@ -394,6 +408,11 @@ def _apply_raw_config(cfg: JarviceConfig, raw: dict[str, Any]) -> None:
     cfg.hibernate.poll_interval_s = max(0.5, min(30.0, float(cfg.hibernate.poll_interval_s or 2.0)))
     cfg.hibernate.games = [str(g).strip().lower() for g in (cfg.hibernate.games or []) if str(g).strip()]
     _merge_dataclass(cfg.tray, raw.get("tray"))
+    _merge_dataclass(cfg.learning, raw.get("learning"))
+    for _k in ("enabled", "facts", "routines", "corrections", "habits", "share_facts_with_llm", "stt_hints"):
+        setattr(cfg.learning, _k, bool(getattr(cfg.learning, _k)))
+    cfg.learning.habit_min_days = max(2, int(cfg.learning.habit_min_days or 3))
+    cfg.learning.shortcut_min_uses = max(3, int(cfg.learning.shortcut_min_uses or 5))
     cfg.tray.enabled = bool(cfg.tray.enabled)
     cfg.tray.show_balloon_on_start = bool(cfg.tray.show_balloon_on_start)
     _merge_dataclass(cfg.power, raw.get("power"))

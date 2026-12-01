@@ -20,6 +20,7 @@ wake word run locally on the CPU, and no audio leaves the machine.
 | **Intent router** | Deterministic, whitelisted tools with strict argument validation and an audit log. Supports multi-turn follow-ups ("which one?"), command chaining ("what time is it and what are my alarms") and fuzzy/phonetic matching for noisy transcripts. |
 | **Optional LLM fallback** | Unmatched phrases can go to Google Gemini or a local Ollama model. A safety wall prevents the LLM from triggering destructive actions (power, closing apps, installs); those always need a direct voice command plus a spoken "yes". |
 | **Tools** | Apps (Start-menu index, open/close with protected processes), power (dry-run by default), volume/brightness/Wi-Fi/Bluetooth/theme, reminders/alarms/timers, music (Spotify desktop/Web API with PKCE, YouTube fallback), winget installs, web search, weather, screenshots. |
+| **Personal learning** | Remembers facts you tell it (secrets refused), runs your own voice routines ("when I say study mode, ...", safety-checked), learns from corrections ("no, I said Arijit"), and offers habit-based nudges or shortcuts. Never acts on its own; all data stays local in SQLite. |
 | **Desktop UI** | A floating "island" overlay (Win32 layered window, vsync-paced 60 fps) that morphs from a pill to a listening dome to a reply card. |
 | **Everyday app** | System tray icon, no console window, start with Windows (per-user registry), single instance, and **game mode**: it releases the microphone and unloads models while a fullscreen game runs. |
 | **Packaging** | "Lite" PyInstaller build (~250 MB ZIP, CPU-only, models bundled), an Inno Setup per-user installer, a first-run setup wizard, and a 10-step smoke test against the real EXE. |
@@ -30,7 +31,7 @@ wake word run locally on the CPU, and no audio leaves the machine.
 jarvice/
   audio/     capture.py (mic + VAD) · wakeword.py (openWakeWord + AGC + hotkey) · stt.py (faster-whisper)
              tts.py (edge-tts / pyttsx3, cache, degrade policy) · ducking.py (lowers music while listening)
-  brain/     intents.py (router + safety rules) · chaining.py · context.py (multi-turn state)
+  brain/     intents.py (router + safety rules) · chaining.py · context.py (multi-turn state) · learning.py (personal learning)
              registry.py (tool whitelist + audit) · session.py (conversation loop) · llm.py (Gemini / Ollama)
   tools/     apps · power · media (Spotify/YouTube ranking) · settings · reminders · installer · basics
   ui/        overlay.py (pure-ctypes Win32 layered window, liquid-glass rendering with PIL/numpy)
@@ -38,7 +39,7 @@ jarvice/
   main.py    CLI entry point and voice loop · onboarding.py (setup wizard) · paths.py (portable/installed data)
 packaging/   PyInstaller spec, tray launcher stub, Inno Setup script, end-user README
 scripts/     build_lite.py (build + privacy scan + ZIP/SHA256) · smoke_lite.py · fetch_models.py · benchmarks
-tests/       519 pytest tests (fakes only: no real network, registry, microphone or system settings changes)
+tests/       540 pytest tests (fakes only: no real network, registry, microphone or system settings changes)
 ```
 
 Design principles:
@@ -72,7 +73,8 @@ Useful modes:
 ```
 
 Example commands: "what time is it", "open notepad", "play Believer", "set a timer for 5 minutes",
-"turn the volume down a bit", "turn on dark mode", "what's the battery", "pause listening".
+"turn the volume down a bit", "turn on dark mode", "what's the battery", "pause listening",
+"remember that my sister's birthday is 12 March", "when I say study mode, turn on dark mode and open notepad".
 
 ## Building the Lite distribution
 

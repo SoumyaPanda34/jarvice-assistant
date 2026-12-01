@@ -155,6 +155,15 @@ def build_router(
         user_title=cfg.assistant.user_title,
         llm_brain=brain,
     )
+    try:
+        from jarvice.brain.learning import build_learning_manager  # noqa: PLC0415
+
+        router.learning = build_learning_manager(cfg, cfg.data_dir)
+    except Exception as exc:  # learning must never stop Jarvice from starting
+        print(f"[learning] disabled: {type(exc).__name__}: {exc}")
+        router.learning = None
+    if router.learning is not None and cfg.learning.share_facts_with_llm and brain is not None:
+        brain.memory_context_fn = router.learning.facts_context
     return registry, context, router
 
 
@@ -1099,6 +1108,24 @@ def run_voice_loop(
         )
         monitor.start()
 
+    learning = getattr(router, "learning", None)
+    if learning is not None:
+        if cfg.learning.stt_hints:
+            base_hotwords = cfg.stt.hotwords or ""
+
+            def _apply_stt_hints(words: list[str]) -> None:
+                extra = ", ".join(w for w in words if w.lower() not in base_hotwords.lower())
+                cfg.stt.hotwords = f"{base_hotwords}, {extra}".strip(", ") if extra else base_hotwords
+
+            learning.on_corrections_changed = _apply_stt_hints
+            _apply_stt_hints(learning.hint_words())
+        if tray is not None:
+            learning.notify_fn = lambda text: tray.show_balloon("Jarvice suggestion", text)
+        learning.start_nudges(
+            _bg_announce,
+            can_speak_fn=lambda: not pause_state["applied"] and not control.turn_active,
+        )
+
     idle_line_shown = False
     try:
         while not control.quit_requested.is_set():
@@ -1197,6 +1224,8 @@ def run_voice_loop(
             reminder_mgr.stop()
         wake_listener.stop()
         song_stt.unload()
+        if learning is not None:
+            learning.stop()
         if tray is not None:
             tray.stop()
         control.loop_done.set()

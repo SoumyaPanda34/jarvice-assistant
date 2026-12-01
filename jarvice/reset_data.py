@@ -21,6 +21,7 @@ RESET_FILES: tuple[str, ...] = (
     "app_choices.json",
     "user_config.yaml",
     "reminders.db",
+    "learning.db",
     "ducking_state.json",
 )
 _SQLITE_SIDECARS: tuple[str, ...] = ("-wal", "-shm", "-journal")

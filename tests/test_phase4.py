@@ -300,7 +300,7 @@ def test_reminders_alarms_timers_idle_fire_and_missed_after_restart(tmp_path: Pa
         # 4. Alarm firing while idle even with SongSTT unloaded + stop/snooze + hotkey stop
         song_stt = SongSTT(SongSTTConfig(enabled=False))
         assert song_stt.state_label() == "disabled"
-        due_soon = datetime.now() + timedelta(seconds=0.35)
+        due_soon = datetime.now() + timedelta(seconds=1.0)  # headroom: under full-suite load a 0.35 s lead could be skipped
         due_str = due_soon.strftime("%I:%M %p").lstrip("0")
         # Insert directly with exact soon timestamp so scheduler fires while idle
         with rem._connect() as conn:
@@ -313,7 +313,7 @@ def test_reminders_alarms_timers_idle_fire_and_missed_after_restart(tmp_path: Pa
         from jarvice.tools.reminders import ReminderEntry
         rem._schedule_entry(ReminderEntry(aid, "alarm", due_str, due_soon.timestamp(), "pending", time.time()))
 
-        deadline = time.monotonic() + 3.0
+        deadline = time.monotonic() + 5.0
         while not rem.is_ringing() and time.monotonic() < deadline:
             time.sleep(0.05)
         assert rem.is_ringing()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -28,6 +29,8 @@ from jarvice.brain.chaining import MAX_CHAIN_STEPS, ChainPlan, ChainStep, join_s
 from jarvice.brain.llm import LLMBrain, clean_llm_reply_text
 from jarvice.brain.registry import ToolRegistry, ToolResult
 from jarvice.logger import log_action, log_unmatched
+
+logger = logging.getLogger(__name__)
 
 _WAKE_PREFIX_RE = re.compile(
     r"^(?:(?:hey|hi|ok|okay)\s+)?jarv(?:is|ice|es)\b[\s,.:!?-]*",
@@ -1092,6 +1095,8 @@ class IntentRouter:
         self.user_title = user_title
         self.fuzzy_cutoff = fuzzy_cutoff
         self.llm_brain = llm_brain
+        self.learning = None  # Phase 8 LearningManager (set by build_router)
+        self._last_routed_intent = ""
         self.last_timing: dict[str, float] = {"match_s": 0.0, "tool_s": 0.0}
         self.last_chain: dict[str, Any] | None = None
         self.last_llm: dict[str, Any] | None = None
@@ -2193,6 +2198,31 @@ class IntentRouter:
         return None
 
     def handle(self, raw_text: str, *, allow_llm: bool = True) -> ToolResult:
+        """Route user text: Phase 8 learning (corrections, memory, routines) first, then the normal router."""
+        learning = getattr(self, "learning", None)
+        if learning is None:
+            return self._handle_core(raw_text, allow_llm=allow_llm)
+        text, applied = learning.rewrite(raw_text)
+        if applied:
+            logger.info("learning | corrected '%s' -> '%s'", raw_text, text)
+        early = learning.pre_route(text, self)
+        if early is not None:
+            self.last_timing = {"match_s": 0.0, "tool_s": 0.0}
+            self.last_chain = None
+            self.last_llm = None
+            self.context.add_turn("user", text)
+            self.context.add_turn("assistant", early.reply)
+            return early
+        learning.note_routed(text)
+        self._last_routed_intent = ""
+        result = self._handle_core(text, allow_llm=allow_llm)
+        intent = getattr(self, "_last_routed_intent", "")
+        if intent and result.success and not result.is_unmatched and not result.is_reask:
+            learning.record_usage(text, intent)
+            result = learning.maybe_offer(self, result)
+        return result
+
+    def _handle_core(self, raw_text: str, *, allow_llm: bool = True) -> ToolResult:
         """Route user text through multi-turn context, fast-path intents, and whitelisted tools."""
         self.last_timing = {"match_s": 0.0, "tool_s": 0.0}
         self.last_chain = None
@@ -2263,6 +2293,7 @@ class IntentRouter:
             t_ex0 = time.perf_counter()
             result = self._finalize_tool_result(self.registry.execute(match.intent, match.args))
             self.last_timing["tool_s"] = round(time.perf_counter() - t_ex0, 4)
+            self._last_routed_intent = match.intent
             self._update_level_memory(match if result.followup is None else None)
             if result.followup is not None:
                 self.context.attach_followup(result.followup)

@@ -357,7 +357,7 @@ def test7_distribution() -> None:
         checks["zip == folder"] = norm == on_disk
         checks["zip has exe/readme/models"] = {"Jarvice/Jarvice.exe", "Jarvice/JarviceTray.exe", "Jarvice/README_LITE.txt",
                                                "Jarvice/models/silero_vad/silero_vad_v6.onnx"} <= norm
-        personal = {"user_config.yaml", "spotify_token", "music.db", "reminders.db", "jarvice_installed.marker"}
+        personal = {"user_config.yaml", "spotify_token", "music.db", "reminders.db", "learning.db", "jarvice_installed.marker"}
         checks["no personal files in zip"] = not any(
             n.lower().split("/")[-1] in personal or "/user_data/" in n.lower() for n in norm)
         detail = f"{z.name} {z.stat().st_size / (1024 * 1024):.1f} MB, {len(names)} files, sha256 ok"

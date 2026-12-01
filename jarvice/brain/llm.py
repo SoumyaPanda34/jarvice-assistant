@@ -954,6 +954,17 @@ class LLMBrain:
 
         timeout_s = max(0.5, float(getattr(self.cfg, "timeout_s", 6.0) or 6.0))
         system = build_system_prompt()
+        memory_fn = getattr(self, "memory_context_fn", None)
+        if memory_fn is not None:
+            try:
+                facts = (memory_fn() or "").strip()
+            except Exception:
+                facts = ""
+            if facts:
+                system += (
+                    "\n\nFacts the user asked you to remember (use only when relevant; never invent more):\n"
+                    + facts[:1500]
+                )
         clock = self._clock_fn or time.monotonic
         key_for_redact = resolve_gemini_api_key(self.cfg, env_fn=self._env_fn)
         t0 = clock()

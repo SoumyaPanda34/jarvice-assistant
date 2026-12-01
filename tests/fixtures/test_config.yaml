@@ -101,6 +101,17 @@ overlay:
   idle_dot: true
   idle_dot_breathe: false
 
+learning:                      # Phase 8 personal learning (stored locally in <data>\learning.db)
+  enabled: true
+  facts: true                  # "remember that ...", "what do you know about me", "forget ..."
+  routines: true               # "when I say study mode, turn on dark mode and play lo-fi"
+  corrections: true            # "no, I said Arijit" -> fixes that mishearing next time
+  habits: true                 # offers spoken nudges / shortcuts for things you do often (never acts alone)
+  share_facts_with_llm: false  # opt-in: include remembered facts in the Gemini/Ollama prompt
+  stt_hints: false             # opt-in: add corrected words to Whisper hotwords
+  habit_min_days: 3
+  shortcut_min_uses: 5
+
 tray:
   enabled: true
   show_balloon_on_start: false

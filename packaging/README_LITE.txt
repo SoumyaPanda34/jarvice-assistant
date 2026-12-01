@@ -38,6 +38,17 @@ HOTKEY AND WAKE WORD
   - Wake word: "Hey Jarvis". Works offline; the model ships in the "models" folder.
   - Hotkey: Ctrl+Alt+J always works, even when the microphone wake word is unavailable.
 
+PERSONAL LEARNING (stays on this PC, in learning.db in your data folder)
+  - Facts: "remember that my sister's birthday is 12 March", "when is my sister's birthday",
+    "what do you know about me", "forget that". Passwords, codes and account numbers are never stored.
+  - Routines: "when I say study mode, turn on dark mode and open notepad", then "yes". Later just say
+    "study mode". "what routines do I have", "delete routine study mode". Shutdown, closing/installing apps
+    and Wi-Fi changes are never allowed in a routine.
+  - Corrections: if it mishears, say "no, I said <word>". It fixes the command and remembers the word.
+  - Suggestions: after a few days it may offer a daily spoken nudge or a shortcut for things you do often.
+    Say yes or no. "stop nudges" turns nudges off. It never runs anything on its own.
+  - Jarvice.exe --reset-user-data also deletes everything it learned.
+
 USEFUL COMMANDS (run from a Command Prompt or PowerShell in the Jarvice folder)
   Jarvice.exe --setup             re-run the setup (title, microphone, speakers, wake style, Spotify)
   Jarvice.exe --check-models      offline self-test of the speech, wake and voice-detection models
